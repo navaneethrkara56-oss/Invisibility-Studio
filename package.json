@@ -13,7 +13,7 @@
     "build:electron": "tsc -p tsconfig.node.json",
     "build": "npm run build:renderer && npm run build:electron",
     "build:backend": "cd backend && .venv\\Scripts\\pyinstaller.exe --noconfirm --clean invisibility-engine.spec",
-    "package:win": "npm run build && npm run build:backend && electron-builder --win",
+    "package:win": "npm run build && npm run build:backend && electron-builder --win --publish never",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.node.json --noEmit",
     "start": "npm run build && node scripts/launch-electron.cjs",
     "test:backend": "backend\\.venv\\Scripts\\python.exe -m pytest backend\\tests -v"
