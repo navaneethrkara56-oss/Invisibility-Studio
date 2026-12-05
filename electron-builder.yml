@@ -1,0 +1,42 @@
+appId: com.invisibilitystudio.app
+productName: Invisibility Studio
+copyright: Copyright (c) 2026 Invisibility Studio Contributors
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - package.json
+
+extraResources:
+  - from: backend/dist/invisibility-engine
+    to: backend
+  - from: vendor/ffmpeg
+    to: ffmpeg
+  - from: LICENSE
+    to: LICENSE
+  - from: THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+
+win:
+  icon: build/icon.ico
+  artifactName: "${productName}-${version}-${os}-${arch}.${ext}"
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: zip
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Invisibility Studio
+  deleteAppDataOnUninstall: false
+  license: LICENSE

@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+backend/.venv/
+.venv/
+venv/
+
+# Build outputs
+dist/
+dist-electron/
+release/
+build/*
+!build/icon.ico
+vendor/
+backend/dist/
+backend/build/
+*.exe
+*.dmg
+*.AppImage
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Logs & runtime
+logs/
+backend/data/
+*.log
+.env
+.env.local
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,80 @@
+name: Build and Release Windows App
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install Python dependencies
+        shell: pwsh
+        run: |
+          python -m venv backend\.venv
+          .\backend\.venv\Scripts\python.exe -m pip install --upgrade pip
+          .\backend\.venv\Scripts\pip.exe install -r backend\requirements.txt -r backend\requirements-dev.txt
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Run automated backend tests
+        run: npm run test:backend
+
+      - name: Run TypeScript checks
+        run: npm run typecheck
+
+      - name: Download and stage official FFmpeg essentials binaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "vendor\ffmpeg" | Out-Null
+          $zipPath = "$env:RUNNER_TEMP\ffmpeg-release-essentials.zip"
+          $extractDir = "$env:RUNNER_TEMP\ffmpeg-extract"
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $zipPath
+          Expand-Archive -Path $zipPath -DestinationPath $extractDir -Force
+          $ff = Get-ChildItem $extractDir -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
+          $fp = Get-ChildItem $extractDir -Recurse -Filter "ffprobe.exe" | Select-Object -First 1
+          if (-not $ff -or -not $fp) { throw "Failed to locate ffmpeg.exe / ffprobe.exe in archive" }
+          Copy-Item $ff.FullName "vendor\ffmpeg\ffmpeg.exe" -Force
+          Copy-Item $fp.FullName "vendor\ffmpeg\ffprobe.exe" -Force
+
+      - name: Build Python sidecar and Windows Electron packages
+        run: npm run package:win
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: invisibility-studio-windows
+          path: |
+            release/*.exe
+            release/*.zip
+            release/*.blockmap
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release/*.exe
+            release/*.zip
+          generate_release_notes: true
